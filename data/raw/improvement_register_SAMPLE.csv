@@ -1,0 +1,6 @@
+change_id,date,change,owner,expected_effect
+CI-01,2026-08-15,Packing-station layout rebuild (straight line -> U-shape) so packers no longer walk back for boxes,Plant Manager (A. Gujjar),Cycle time per order down 15% (48 -> ~41 min)
+CI-02,2026-08-15,"Pick-pack checklist + photo standard at each station (right part, right qty, photo before sealing)",Quality Lead (S. Bibi),Defect rate down 30% (4.2% -> ~2.9%)
+CI-03,2026-08-15,"Dedicated rework bench with first-pass check, so rework stops interrupting the main line",Shift Supervisor (M. Aslam),Rework hours down 40% (6.8 -> ~4.1 hrs/day)
+CI-04,2026-09-01,"Pre-shift 5-minute huddle: yesterday's control chart, today's target, one thing to watch",Shift Supervisor (M. Aslam),Hold the August gains - no drift back in Sep-Oct
+CI-05,2026-09-15,"Weekly control-chart review with the plant manager (every Monday, 30 min, chart on the wall)",Plant Manager (A. Gujjar),"Catch any drift within a week, before it costs money"

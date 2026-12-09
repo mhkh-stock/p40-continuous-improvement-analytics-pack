@@ -1,0 +1,12 @@
+# Pinned to the exact versions that built this delivery (verified Dec 2026).
+# scipy is pinned because src/analysis.py runs Welch t-tests and the
+# two-proportion z-test with it; numpy is pinned because the charts
+# import it indirectly through matplotlib and the analysis uses it.
+openpyxl==3.1.2
+reportlab==5.0.1
+matplotlib==3.8.4
+numpy==1.26.4
+scipy==1.11.4
+# Python 3.12. The pipeline and checks are SQL + stdlib + scipy;
+# openpyxl is used only by the workbook build and its checks,
+# reportlab + matplotlib only by the PDFs and the charts.

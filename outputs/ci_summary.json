@@ -1,0 +1,316 @@
+{
+  "company": "Gujranwala Steel Works (SAMPLE)",
+  "period": {
+    "start": "2026-06-01",
+    "end": "2026-10-28",
+    "days": 150,
+    "before_days": 75,
+    "after_days": 75,
+    "intervention_date": "2026-08-15"
+  },
+  "rates": {
+    "labour_pkr_per_hour": 850,
+    "defect_unit_cost_pkr": 120,
+    "intervention_cost_pkr": 650000
+  },
+  "control_limits": {
+    "cycle_time_min": {
+      "centre": 47.912,
+      "ucl": 59.93821730648098,
+      "lcl": 35.88578269351902,
+      "before_mean": 47.912,
+      "before_sd": 4.008739102160328,
+      "n_before": 75
+    },
+    "rework_hours": {
+      "centre": 6.718666666666667,
+      "ucl": 9.763611081017524,
+      "lcl": 3.673722252315809,
+      "before_mean": 6.718666666666667,
+      "before_sd": 1.0149814714502858,
+      "n_before": 75
+    },
+    "defect_rate": {
+      "centre": 0.0417274847641261,
+      "ucl": null,
+      "lcl": null,
+      "before_mean": 0.0417274847641261,
+      "before_sd": null,
+      "n_before": 75
+    }
+  },
+  "special_cause_flags": {
+    "cycle_time_min": {
+      "before": [],
+      "after": [
+        "2026-08-16",
+        "2026-08-23",
+        "2026-08-27",
+        "2026-08-28",
+        "2026-09-02",
+        "2026-09-10",
+        "2026-09-11",
+        "2026-09-23",
+        "2026-09-24",
+        "2026-09-26",
+        "2026-09-29",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-08",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-24"
+      ]
+    },
+    "defect_rate": {
+      "before": [],
+      "after": [
+        "2026-08-15",
+        "2026-08-16",
+        "2026-08-17",
+        "2026-08-20",
+        "2026-08-21",
+        "2026-08-22",
+        "2026-08-23",
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-28",
+        "2026-08-29",
+        "2026-08-30",
+        "2026-08-31",
+        "2026-09-03",
+        "2026-09-04",
+        "2026-09-06",
+        "2026-09-08",
+        "2026-09-09",
+        "2026-09-10",
+        "2026-09-13",
+        "2026-09-15",
+        "2026-09-17",
+        "2026-09-19",
+        "2026-09-21",
+        "2026-09-23",
+        "2026-09-24",
+        "2026-09-25",
+        "2026-09-26",
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-08",
+        "2026-10-10",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-16",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-24",
+        "2026-10-26",
+        "2026-10-28"
+      ]
+    },
+    "rework_hours": {
+      "before": [],
+      "after": [
+        "2026-08-15",
+        "2026-08-18",
+        "2026-08-19",
+        "2026-08-20",
+        "2026-08-23",
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27",
+        "2026-08-28",
+        "2026-08-31",
+        "2026-09-02",
+        "2026-09-03",
+        "2026-09-07",
+        "2026-09-08",
+        "2026-09-09",
+        "2026-09-10",
+        "2026-09-11",
+        "2026-09-12",
+        "2026-09-14",
+        "2026-09-15",
+        "2026-09-16",
+        "2026-09-18",
+        "2026-09-19",
+        "2026-09-21",
+        "2026-09-22",
+        "2026-09-23",
+        "2026-09-24",
+        "2026-09-25",
+        "2026-09-27",
+        "2026-09-28",
+        "2026-09-29",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04",
+        "2026-10-05",
+        "2026-10-06",
+        "2026-10-07",
+        "2026-10-09",
+        "2026-10-10",
+        "2026-10-11",
+        "2026-10-12",
+        "2026-10-13",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-17",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-24",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28"
+      ]
+    }
+  },
+  "longest_below_centre_run_after": {
+    "cycle_time_min": 56,
+    "rework_hours": 75,
+    "defect_rate": 75
+  },
+  "tests": {
+    "cycle_time_min": {
+      "label": "Cycle time per order (min)",
+      "test": "Welch two-sample t-test",
+      "before_mean": 47.912,
+      "after_mean": 38.54533333333333,
+      "change_pct": -19.54973006066678,
+      "statistic": 14.69538295028974,
+      "p_value": 1.094702918598185e-30,
+      "effect_size": -2.3997459868670346,
+      "significant": true,
+      "verdict": "Improved - statistically significant"
+    },
+    "rework_hours": {
+      "label": "Rework hours per day",
+      "test": "Welch two-sample t-test",
+      "before_mean": 6.718666666666667,
+      "after_mean": 3.1986666666666665,
+      "change_pct": -52.391347489581264,
+      "statistic": 23.51485362023377,
+      "p_value": 1.3024666637236997e-50,
+      "effect_size": -3.8399595163873657,
+      "significant": true,
+      "verdict": "Improved - statistically significant"
+    },
+    "cost_per_order": {
+      "label": "Cost per order (PKR)",
+      "test": "Welch two-sample t-test",
+      "before_mean": 727.3181488462866,
+      "after_mean": 569.2491829886465,
+      "change_pct": -21.733125470384334,
+      "statistic": 17.1834539683084,
+      "p_value": 4.963135386267242e-37,
+      "effect_size": -2.806046282730553,
+      "significant": true,
+      "verdict": "Improved - statistically significant"
+    },
+    "orders": {
+      "label": "Orders per day",
+      "test": "Welch two-sample t-test",
+      "before_mean": 210.21333333333334,
+      "after_mean": 212.34666666666666,
+      "change_pct": 1.0148420652035992,
+      "statistic": -0.6788425819597379,
+      "p_value": 0.4982978563659004,
+      "effect_size": 0.11085452943165511,
+      "significant": false,
+      "verdict": "No significant change"
+    },
+    "defect_rate": {
+      "label": "Defect rate",
+      "test": "Two-proportion z-test (pooled)",
+      "before_mean": 0.0417274847641261,
+      "after_mean": 0.020548150366931257,
+      "change_pct": -50.75631689021216,
+      "statistic": -22.262193094499516,
+      "p_value": 8.593882980917966e-110,
+      "effect_size": -0.12216474736449254,
+      "significant": true,
+      "verdict": "Improved - statistically significant"
+    }
+  },
+  "savings": {
+    "total_pkr": 2513783.552257417,
+    "per_after_day_pkr": 33517.11403009889,
+    "after_days": 75,
+    "monthly": [
+      {
+        "month": "2026-06",
+        "days": 30,
+        "after_days": 0,
+        "saving": 0.0,
+        "cumulative_saving": 0.0,
+        "payback_reached": 0
+      },
+      {
+        "month": "2026-07",
+        "days": 31,
+        "after_days": 0,
+        "saving": 0.0,
+        "cumulative_saving": 0.0,
+        "payback_reached": 0
+      },
+      {
+        "month": "2026-08",
+        "days": 31,
+        "after_days": 17,
+        "saving": 538981.669780804,
+        "cumulative_saving": 538981.669780804,
+        "payback_reached": 0
+      },
+      {
+        "month": "2026-09",
+        "days": 30,
+        "after_days": 30,
+        "saving": 1105470.3375780603,
+        "cumulative_saving": 1644452.0073588644,
+        "payback_reached": 1
+      },
+      {
+        "month": "2026-10",
+        "days": 28,
+        "after_days": 28,
+        "saving": 869331.5448985529,
+        "cumulative_saving": 2513783.5522574172,
+        "payback_reached": 1
+      }
+    ],
+    "payback_month": "2026-09",
+    "intervention_cost_pkr": 650000
+  },
+  "register_measured": {
+    "CI-01": "Cycle time 47.9 -> 38.5 min (-19.5%)",
+    "CI-02": "Defect rate 4.17% -> 2.05% (-50.8%)",
+    "CI-03": "Rework 6.7 -> 3.2 hrs/day (-52.4%)",
+    "CI-04": "Sustained, not separate: Sep-Oct cycle time 38.3 min vs Aug 39.3 min - no drift back after the huddle started",
+    "CI-05": "No separate effect measurable: only 6 weekly reviews in the window, and no out-of-control week followed a review - its value is early warning, not a measured saving"
+  },
+  "totals": {
+    "before": {
+      "orders": 15766,
+      "units": 66455,
+      "defective": 2773,
+      "daily_cost": 11457633.666666666
+    },
+    "after": {
+      "orders": 15926,
+      "units": 66770,
+      "defective": 1372,
+      "daily_cost": 9058694.333333334
+    }
+  }
+}

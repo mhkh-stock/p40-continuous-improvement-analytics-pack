@@ -1,0 +1,5 @@
+# P40 .gitignore - built artefacts are never committed; they rebuild.
+*.db
+__pycache__/
+*.pyc
+outputs/.recalc/

@@ -1,0 +1,55 @@
+{
+  "project": "P40 Continuous Improvement Analytics Pack",
+  "company_sample": "Gujranwala Steel Works (fictional)",
+  "seed": 40,
+  "period": {
+    "start": "2026-06-01",
+    "end": "2026-10-28",
+    "days": 150
+  },
+  "intervention_date": "2026-08-15",
+  "before_days": 75,
+  "after_days": 75,
+  "rates": {
+    "labour_pkr_per_hour": 850,
+    "defect_unit_cost_pkr": 120,
+    "intervention_cost_pkr": 650000
+  },
+  "before_params": {
+    "orders": 210,
+    "orders_sd": 18,
+    "units_per_order": 4.2,
+    "cycle": 48.0,
+    "cycle_sd": 4.5,
+    "defect_p": 0.042,
+    "rework": 6.8,
+    "rework_sd": 1.1
+  },
+  "after_params": {
+    "orders": 213,
+    "orders_sd": 18,
+    "units_per_order": 4.2,
+    "cycle": 38.5,
+    "cycle_sd": 3.8,
+    "defect_p": 0.021,
+    "rework": 3.1,
+    "rework_sd": 0.8
+  },
+  "counts": {
+    "raw_rows_total": 152,
+    "clean_days": 150
+  },
+  "planted_defects": [
+    {
+      "date": "2026-07-19",
+      "problem": "duplicate day row",
+      "rule": "second copy dropped"
+    },
+    {
+      "date": "2026-09-22",
+      "problem": "rework_hours = -2.0 (impossible)",
+      "rule": "row rejected, day kept from its clean copy"
+    }
+  ],
+  "note": "SAMPLE data generated with a fixed seed. The process parameters above are the generation settings, not measured results - measured results are computed from the generated rows by src/analysis.py."
+}
