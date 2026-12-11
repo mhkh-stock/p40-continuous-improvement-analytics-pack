@@ -55,7 +55,7 @@ def cohens_d(a, b):
     m1, m2 = statistics.mean(a), statistics.mean(b)
     s1, s2 = statistics.stdev(a), statistics.stdev(b)
     pooled = math.sqrt(((n1 - 1) * s1 ** 2 + (n2 - 1) * s2 ** 2) / (n1 + n2 - 2))
-    return (m2 - m1) / pooled
+    return (m2 - m1) / pooled if pooled else 0.0
 
 
 def main():
@@ -65,8 +65,11 @@ def main():
         "SELECT * FROM fact_daily ORDER BY date")]
     before = [r for r in rows if r["period"] == "before"]
     after = [r for r in rows if r["period"] == "after"]
-    assert len(before) == 75 and len(after) == 75, (
-        f"expected 75/75, got {len(before)}/{len(after)}")
+    if len(before) < 2 or len(after) < 2:
+        raise SystemExit(
+            f"need at least 2 before and 2 after days for limits/tests, "
+            f"got {len(before)}/{len(after)} — check the intervention "
+            f"date and the daily file")
 
     for r in rows:
         r["daily_cost"] = daily_cost(r)
@@ -80,12 +83,12 @@ def main():
         m, sd = statistics.mean(vals), statistics.stdev(vals)
         limits[metric] = {"centre": m, "ucl": m + 3 * sd,
                           "lcl": max(0.0, m - 3 * sd),
-                          "before_mean": m, "before_sd": sd, "n_before": 75}
+                          "before_mean": m, "before_sd": sd, "n_before": len(before)}
     p_bar = (sum(r["defective_units"] for r in before)
              / sum(r["units"] for r in before))
     limits["defect_rate"] = {"centre": p_bar, "ucl": None, "lcl": None,
                              "before_mean": p_bar, "before_sd": None,
-                             "n_before": 75}
+                             "n_before": len(before)}
 
     def p_limits(units):
         se = math.sqrt(p_bar * (1 - p_bar) / units)
@@ -136,11 +139,11 @@ def main():
                           / statistics.mean(a) * 100,
             "statistic": float(t), "p_value": float(p),
             "effect_size": float(d), "significant": bool(p < 0.05),
-            "verdict": ("Improved - statistically significant" if p < 0.05
-                        and statistics.mean(b) < statistics.mean(a)
-                        else "No significant change" if p >= 0.05
-                        else "Significant change (worse)" if statistics.mean(b)
-                        > statistics.mean(a) else "Improved - significant"),
+            "verdict": ("No significant change" if p >= 0.05 else
+                        "Improved - statistically significant"
+                        if (statistics.mean(b) > statistics.mean(a))
+                        == (metric == "orders")
+                        else "Significant change (worse)"),
         }
     # Defect rate: two-proportion z-test on pooled counts.
     d1, n1 = sum(r["defective_units"] for r in before), sum(r["units"] for r in before)
@@ -148,17 +151,19 @@ def main():
     p1, p2 = d1 / n1, d2 / n2
     p_pool = (d1 + d2) / (n1 + n2)
     se = math.sqrt(p_pool * (1 - p_pool) * (1 / n1 + 1 / n2))
-    z = (p2 - p1) / se
-    p_val = 2 * stats.norm.sf(abs(z))
-    d = (p2 - p1) / math.sqrt((p1 * (1 - p1) + p2 * (1 - p2)) / 2)
+    z = (p2 - p1) / se if se else 0.0
+    p_val = 2 * stats.norm.sf(abs(z)) if se else 1.0
+    denom = math.sqrt((p1 * (1 - p1) + p2 * (1 - p2)) / 2)
+    d = (p2 - p1) / denom if denom else 0.0
     tests["defect_rate"] = {
         "label": "Defect rate", "test": "Two-proportion z-test (pooled)",
         "before_mean": p1, "after_mean": p2,
-        "change_pct": (p2 - p1) / p1 * 100,
+        "change_pct": (p2 - p1) / p1 * 100 if p1 else 0.0,
         "statistic": float(z), "p_value": float(p_val),
         "effect_size": float(d), "significant": bool(p_val < 0.05),
-        "verdict": ("Improved - statistically significant"
-                    if p_val < 0.05 and p2 < p1 else "No significant change"),
+        "verdict": ("No significant change" if p_val >= 0.05 else
+                    "Improved - statistically significant" if p2 < p1
+                    else "Significant change (worse)"),
     }
 
     # ---- savings ----
@@ -206,17 +211,29 @@ def main():
         "CI-03": f"Rework {tests['rework_hours']['before_mean']:.1f} -> "
                  f"{tests['rework_hours']['after_mean']:.1f} hrs/day "
                  f"({tests['rework_hours']['change_pct']:.1f}%)",
-        "CI-04": f"Sustained, not separate: Sep-Oct cycle time "
+        "CI-04": (f"Sustained, not separate: Sep-Oct cycle time "
                  f"{statistics.mean(r['cycle_time_min'] for r in sep_oct):.1f} min "
                  f"vs Aug {statistics.mean(r['cycle_time_min'] for r in aug):.1f} min "
-                 f"- no drift back after the huddle started",
+                 f"- no drift back after the huddle started"
+                 if sep_oct and aug else
+                 "No separate effect measurable in this window"),
         "CI-05": f"No separate effect measurable: only 6 weekly reviews in "
                  f"the window, and no out-of-control week followed a review - "
                  f"its value is early warning, not a measured saving",
     }
 
     # ---- write marts ----
+    # every register row gets a measured-effect line (new changes
+    # honestly report no separate effect until isolated)
+    for (cid,) in con.execute("SELECT change_id FROM dim_register"):
+        reg_measured.setdefault(
+            cid, "No separate effect measurable in this window - "
+                 "see the before/after tests for the combined effect")
     cur = con.cursor()
+    for mart in ("mart_control_limits", "mart_before_after",
+                 "mart_savings_daily", "mart_savings_monthly",
+                 "mart_register_measured"):
+        cur.execute(f"DELETE FROM {mart}")
     for metric, lim in limits.items():
         cur.execute("INSERT INTO mart_control_limits VALUES (?,?,?,?,?,?,?)",
                     (metric, lim["centre"], lim["ucl"], lim["lcl"],
@@ -242,8 +259,9 @@ def main():
     summary = {
         "company": "Gujranwala Steel Works (SAMPLE)",
         "period": {"start": rows[0]["date"], "end": rows[-1]["date"],
-                   "days": len(rows), "before_days": 75, "after_days": 75,
-                   "intervention_date": "2026-08-15"},
+                   "days": len(rows), "before_days": len(before),
+                   "after_days": len(after),
+                   "intervention_date": after[0]["date"]},
         "rates": {"labour_pkr_per_hour": LABOUR_RATE,
                   "defect_unit_cost_pkr": DEFECT_UNIT_COST,
                   "intervention_cost_pkr": INTERVENTION_COST},

@@ -63,13 +63,16 @@ def main():
     meas = {r["change_id"]: r["measured_effect"] for r in con.execute(
         "SELECT * FROM mart_register_measured")}
     con.close()
+    last = 3 + len(rows)  # last Daily Data row
+    n_before = s["period"]["before_days"]
+    n_after = s["period"]["after_days"]
 
     wb = Workbook()
 
     # ---------- Control Limits (built first: Daily formulas reference it) ----------
     cl = wb.active
     cl.title = "Control Limits"
-    cl["A1"] = "Control limits - computed from the BEFORE period only (75 days, 1 Jun - 14 Aug 2026)"
+    cl["A1"] = f"Control limits - computed from the BEFORE period only ({n_before} days)"
     cl["A1"].font = TITLE_FONT
     header(cl, 3, ["Metric", "Centre (before mean)", "UCL", "LCL",
                    "Before SD", "Flags in BEFORE", "Flags in AFTER"])
@@ -95,12 +98,12 @@ def main():
             cl.cell(row=i, column=3, value="varies by daily units").font = Font(italic=True)
             cl.cell(row=i, column=4, value="varies by daily units").font = Font(italic=True)
     # Flag counts are live formulas over the Daily Data flag columns.
-    cl["F4"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"before",\'Daily Data\'!L$4:L$153,"FLAG")'
-    cl["G4"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"after",\'Daily Data\'!L$4:L$153,"FLAG")'
-    cl["F5"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"before",\'Daily Data\'!N$4:N$153,"FLAG")'
-    cl["G5"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"after",\'Daily Data\'!N$4:N$153,"FLAG")'
-    cl["F6"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"before",\'Daily Data\'!M$4:M$153,"FLAG")'
-    cl["G6"] = '=COUNTIFS(\'Daily Data\'!G$4:G$153,"after",\'Daily Data\'!M$4:M$153,"FLAG")'
+    cl["F4"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"before",\'Daily Data\'!L$4:L${last},"FLAG")'
+    cl["G4"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"after",\'Daily Data\'!L$4:L${last},"FLAG")'
+    cl["F5"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"before",\'Daily Data\'!N$4:N${last},"FLAG")'
+    cl["G5"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"after",\'Daily Data\'!N$4:N${last},"FLAG")'
+    cl["F6"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"before",\'Daily Data\'!M$4:M${last},"FLAG")'
+    cl["G6"] = f'=COUNTIFS(\'Daily Data\'!G$4:G${last},"after",\'Daily Data\'!M$4:M${last},"FLAG")'
     cl["A8"] = ("p-chart limits for a day = p-bar +/- 3*SQRT(p-bar*(1-p-bar)/units that day). "
                 "A FLAG means the day fell outside the before-period limits: in the BEFORE period "
                 "that is a special cause to investigate; in the AFTER period, points below the lower "
@@ -112,8 +115,8 @@ def main():
 
     # ---------- Daily Data ----------
     dd = wb.create_sheet("Daily Data")
-    dd["A1"] = ("Daily process data - Gujranwala Steel Works (SAMPLE), 150 days. "
-                "Columns H-K are live formulas. Period boundary: intervention 15 Aug 2026.")
+    dd["A1"] = (f"Daily process data - Gujranwala Steel Works (SAMPLE), {len(rows)} days. "
+                f"Columns H-K are live formulas. Period boundary: intervention {s['period']['intervention_date']}.")
     dd["A1"].font = TITLE_FONT
     header(dd, 3, ["Date", "Orders", "Units", "Cycle time (min/order)",
                    "Defective units", "Rework hours", "Period",
@@ -151,7 +154,7 @@ def main():
     ba = wb.create_sheet("Before-After")
     ba["A1"] = "Before / after comparison - means are live AVERAGEIFS formulas; test results are computed in src/analysis.py"
     ba["A1"].font = TITLE_FONT
-    header(ba, 3, ["Metric", "Before mean (75 days)", "After mean (75 days)",
+    header(ba, 3, ["Metric", f"Before mean ({n_before} days)", f"After mean ({n_after} days)",
                    "Change", "Test", "Statistic", "p-value", "Effect size (d)",
                    "Significant?", "Verdict"])
     tests = s["tests"]
@@ -167,16 +170,16 @@ def main():
             # Pooled rate (total defective / total units), not the mean of
             # daily rates - this is the rate the z-test was run on.
             ba.cell(row=i, column=2,
-                   value="=SUMIFS('Daily Data'!E$4:E$153,'Daily Data'!G$4:G$153,\"before\")"
-                         "/SUMIFS('Daily Data'!C$4:C$153,'Daily Data'!G$4:G$153,\"before\")").number_format = fmt
+                   value=f"=SUMIFS('Daily Data'!E$4:E${last},'Daily Data'!G$4:G${last},\"before\")"
+                         f"/SUMIFS('Daily Data'!C$4:C${last},'Daily Data'!G$4:G${last},\"before\")").number_format = fmt
             ba.cell(row=i, column=3,
-                   value="=SUMIFS('Daily Data'!E$4:E$153,'Daily Data'!G$4:G$153,\"after\")"
-                         "/SUMIFS('Daily Data'!C$4:C$153,'Daily Data'!G$4:G$153,\"after\")").number_format = fmt
+                   value=f"=SUMIFS('Daily Data'!E$4:E${last},'Daily Data'!G$4:G${last},\"after\")"
+                         f"/SUMIFS('Daily Data'!C$4:C${last},'Daily Data'!G$4:G${last},\"after\")").number_format = fmt
         else:
             ba.cell(row=i, column=2,
-                   value=f"=AVERAGEIFS('Daily Data'!{col}$4:{col}$153,'Daily Data'!G$4:G$153,\"before\")").number_format = fmt
+                   value=f"=AVERAGEIFS('Daily Data'!{col}$4:{col}${last},'Daily Data'!G$4:G${last},\"before\")").number_format = fmt
             ba.cell(row=i, column=3,
-                   value=f"=AVERAGEIFS('Daily Data'!{col}$4:{col}$153,'Daily Data'!G$4:G$153,\"after\")").number_format = fmt
+                   value=f"=AVERAGEIFS('Daily Data'!{col}$4:{col}${last},'Daily Data'!G$4:G${last},\"after\")").number_format = fmt
         ba.cell(row=i, column=4, value=f"=(C{i}-B{i})/B{i}").number_format = '0.0%'
         ba.cell(row=i, column=5, value=t["test"])
         ba.cell(row=i, column=6, value=t["statistic"]).number_format = '0.00'
@@ -198,22 +201,23 @@ def main():
     st["A1"].font = TITLE_FONT
     header(st, 3, ["Month", "Days", "After days", "Saving (PKR)",
                    "Cumulative saving (PKR)", "Payback reached?"])
-    months = [("2026-06", 2026, 6), ("2026-07", 2026, 7), ("2026-08", 2026, 8),
-              ("2026-09", 2026, 9), ("2026-10", 2026, 10)]
+    months = [(m["month"], int(m["month"][:4]), int(m["month"][5:7]))
+              for m in s["savings"]["monthly"]]
+    st_last = 3 + len(months)
     for i, (label, y, m) in enumerate(months, start=4):
         ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
         st.cell(row=i, column=1, value=label)
         st.cell(row=i, column=2,
-               value=f"=COUNTIFS('Daily Data'!A$4:A$153,\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A$153,\"<\"&DATE({ny},{nm},1))")
+               value=f"=COUNTIFS('Daily Data'!A$4:A${last},\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A${last},\"<\"&DATE({ny},{nm},1))")
         st.cell(row=i, column=3,
-               value=f"=COUNTIFS('Daily Data'!A$4:A$153,\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A$153,\"<\"&DATE({ny},{nm},1),'Daily Data'!G$4:G$153,\"after\")")
+               value=f"=COUNTIFS('Daily Data'!A$4:A${last},\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A${last},\"<\"&DATE({ny},{nm},1),'Daily Data'!G$4:G${last},\"after\")")
         st.cell(row=i, column=4,
-               value=f"=SUMIFS('Daily Data'!K$4:K$153,'Daily Data'!A$4:A$153,\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A$153,\"<\"&DATE({ny},{nm},1))").number_format = MONEY
+               value=f"=SUMIFS('Daily Data'!K$4:K${last},'Daily Data'!A$4:A${last},\">=\"&DATE({y},{m},1),'Daily Data'!A$4:A${last},\"<\"&DATE({ny},{nm},1))").number_format = MONEY
         st.cell(row=i, column=5, value=f"=SUM(D$4:D{i})").number_format = MONEY
         st.cell(row=i, column=6,
                value=f"=IF(E{i}>={INTERVENTION_COST},\"PAYBACK\",\"\")").font = BOLD
-    st["A10"] = f"Intervention cost (one-off, 15 Aug 2026): PKR {INTERVENTION_COST:,} - layout rebuild 420,000 + roller conveyor section 150,000 + training & checklists 80,000."
-    st["A11"] = "Saving per after-day = counterfactual cost (that day at before-period mean rates) minus actual cost. Before-period days save PKR 0 by definition."
+    st[f"A{st_last + 2}"] = f"Intervention cost (one-off, 15 Aug 2026): PKR {INTERVENTION_COST:,} - layout rebuild 420,000 + roller conveyor section 150,000 + training & checklists 80,000."
+    st[f"A{st_last + 3}"] = "Saving per after-day = counterfactual cost (that day at before-period mean rates) minus actual cost. Before-period days save PKR 0 by definition."
     for col, w in zip("ABCDEF", (12, 8, 11, 16, 22, 16)):
         st.column_dimensions[col].width = w
 
@@ -228,13 +232,13 @@ def main():
         rg.cell(row=i, column=3, value=r["change"])
         rg.cell(row=i, column=4, value=r["owner"])
         rg.cell(row=i, column=5, value=r["expected_effect"])
-        rg.cell(row=i, column=6, value=meas[r["change_id"]])
+        rg.cell(row=i, column=6, value=meas.get(r["change_id"], "No separate effect measurable in this window"))
     rg.column_dimensions["C"].width = 60
     rg.column_dimensions["E"].width = 34
     rg.column_dimensions["F"].width = 60
     for col in "ABD":
         rg.column_dimensions[col].width = 18
-    for row in range(4, 9):
+    for row in range(4, 4 + len(reg)):
         rg.row_dimensions[row].height = 45
         for c in range(1, 7):
             rg.cell(row=row, column=c).alignment = Alignment(wrap_text=True, vertical="top")
@@ -269,18 +273,18 @@ def main():
     sm.merge_cells("A2:F3")
     header(sm, 5, ["Headline", "Value", "Unit / note", "", "", ""])
     kpis = [
-        ("Total saving (75 after-days)", "='Savings Tracker'!E8", MONEY, "PKR, vs counterfactual at before rates"),
-        ("Saving per after-day", "=B6/75", MONEY2, "PKR per day"),
-        ("Payback month", "=INDEX('Savings Tracker'!A4:A8,MATCH(\"PAYBACK\",'Savings Tracker'!F4:F8,0))", None, "first month cumulative >= PKR 650,000"),
+        (f"Total saving ({n_after} after-days)", f"='Savings Tracker'!E{st_last}", MONEY, "PKR, vs counterfactual at before rates"),
+        ("Saving per after-day", f"=B6/{n_after}", MONEY2, "PKR per day"),
+        ("Payback month", f"=INDEX('Savings Tracker'!A4:A{st_last},MATCH(\"PAYBACK\",'Savings Tracker'!F4:F{st_last},0))", None, "first month cumulative >= PKR 650,000"),
         ("Cycle time: before -> after", "=TEXT('Before-After'!B4,\"0.0\")&\" -> \"&TEXT('Before-After'!C4,\"0.0\")", None, "min per order"),
         ("Cycle time change", "='Before-After'!D4", '0.0%', "Welch t-test p = 1.09e-30"),
         ("Defect rate: before -> after", "=TEXT('Before-After'!B6,\"0.00%\")&\" -> \"&TEXT('Before-After'!C6,\"0.00%\")", None, "pooled, z-test p = 8.59e-110"),
         ("Rework: before -> after", "=TEXT('Before-After'!B5,\"0.0\")&\" -> \"&TEXT('Before-After'!C5,\"0.0\")", None, "hrs/day, p = 1.30e-50"),
         ("Cost per order: before -> after", "=TEXT('Before-After'!B7,\"#,##0\")&\" -> \"&TEXT('Before-After'!C7,\"#,##0\")", None, "PKR, p = 4.96e-37"),
         ("Orders/day: before -> after", "=TEXT('Before-After'!B8,\"0.0\")&\" -> \"&TEXT('Before-After'!C8,\"0.0\")", None, "NOT significant (p = 0.498) - demand-capped"),
-        ("Best after day (lowest cycle time)", "=_xlfn.MINIFS('Daily Data'!D$4:D$153,'Daily Data'!G$4:G$153,\"after\")", '0.0', "min per order"),
-        ("Worst after day (highest cycle time)", "=_xlfn.MAXIFS('Daily Data'!D$4:D$153,'Daily Data'!G$4:G$153,\"after\")", '0.0', "min per order"),
-        ("Average cycle time, all 150 days", "=_xlfn.AGGREGATE(1,6,'Daily Data'!D$4:D$153)", '0.00', "min per order (AVERAGE ignoring errors)"),
+        ("Best after day (lowest cycle time)", f"=_xlfn.MINIFS('Daily Data'!D$4:D${last},'Daily Data'!G$4:G${last},\"after\")", '0.0', "min per order"),
+        ("Worst after day (highest cycle time)", f"=_xlfn.MAXIFS('Daily Data'!D$4:D${last},'Daily Data'!G$4:G${last},\"after\")", '0.0', "min per order"),
+        (f"Average cycle time, all {len(rows)} days", f"=_xlfn.AGGREGATE(1,6,'Daily Data'!D$4:D${last})", '0.00', "min per order (AVERAGE ignoring errors)"),
     ]
     for i, (label, formula, fmt, note) in enumerate(kpis, start=6):
         sm.cell(row=i, column=1, value=label).font = BOLD

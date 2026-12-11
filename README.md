@@ -97,7 +97,7 @@ gains held (cycle 38.3 vs Aug 39.3 min).
 | `src/recalc.py` | Recalculates the workbook in LibreOffice (headless) |
 | `src/build_report.py` | Builds the 3-page report PDF |
 | `src/build_method.py` | Renders docs/method.md as a PDF |
-| `src/checks.py` | Verification suite — 403 checks, all passing (incl. LibreOffice recalc) |
+| `src/checks.py` | Verification suite — 407 checks, all passing (incl. LibreOffice recalc) |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4`, `numpy==1.26.4`, `scipy==1.11.4` (Python 3.12) |
 
 ## How it fits together
@@ -114,7 +114,7 @@ Daily file (152 raw rows) ──▶ bronze_daily ──▶ fact_daily (150 clean
                      src/build_workbook.py ──▶ ci_workbook_SAMPLE.xlsx
                      src/build_report.py   ──▶ ci_report_SAMPLE.pdf
                      src/build_charts.py   ──▶ 4 charts
-                        ▲ src/checks.py verifies all of it (403 checks)
+                        ▲ src/checks.py verifies all of it (407 checks)
 ```
 
 ## Headline numbers (SAMPLE — Gujranwala Steel Works, 150 days)
@@ -195,22 +195,16 @@ MINIFS/MAXIFS/AGGREGATE lookups.
 
 ## Reproduce it (2 minutes)
 
-First time only: `pip install -r requirements.txt`
-
 ```bash
+pip install -r requirements.txt
 python3 src/generate_data.py   # SAMPLE data -> data/raw/
-python3 src/build_pipeline.py  # CSVs -> data/processed/ci_analytics.db
-python3 src/analysis.py        # limits, tests, savings -> outputs/ci_summary.json
-python3 src/build_charts.py    # 4 charts
-python3 src/build_workbook.py  # outputs/ci_workbook_SAMPLE.xlsx
-python3 src/recalc.py          # LibreOffice recalc -> outputs/.recalc/
-python3 src/build_report.py    # outputs/ci_report_SAMPLE.pdf (3 pages)
-python3 src/build_method.py    # docs/method.pdf
-python3 src/checks.py          # 403 checks — expect all passing
+python3 src/build_pipeline.py && python3 src/analysis.py   # warehouse + limits/tests/savings
+python3 src/build_charts.py && python3 src/build_workbook.py && python3 src/recalc.py && python3 src/build_report.py && python3 src/build_method.py
+python3 src/checks.py          # verification suite — expect all passing
 ```
 
 On a real client file, replace the two CSVs in `data/raw/` with the
 client's daily file and register (same columns), set the intervention
 date and rates in `src/build_pipeline.py` and `src/analysis.py`, and
-re-run steps 2–9. The `.db` file is never committed; it rebuilds from
+re-run steps 3–5. The `.db` file is never committed; it rebuilds from
 the scripts.

@@ -62,21 +62,31 @@ def main():
     story.append(p("Continuous Improvement Analytics Pack", H1))
     story.append(p("Did the improvement actually work - in money? "
                    "Gujranwala Steel Works (SAMPLE), order fulfilment, "
-                   "1 Jun - 28 Oct 2026 (150 days)", styles["Heading3"]))
+                   f"{s['period']['start']} - {s['period']['end']} "
+                   f"({s['period']['days']} days)", styles["Heading3"]))
     story.append(p("<b>Intervention, 15 Aug 2026:</b> packing-station layout rebuild "
                    "(straight line to U-shape) + pick-pack checklist with photo standard "
                    "+ dedicated rework bench. One-off cost PKR 650,000. "
-                   "75 days before, 75 days after."))
+                   f"{s['period']['before_days']} days before, "
+                   f"{s['period']['after_days']} days after."))
     story.append(Spacer(1, 4 * mm))
-    story.append(p("<b>Verdict: YES - and the money proves it.</b> Cycle time down 19.5%, "
-                   "defect rate halved (4.17% to 2.05%), rework down 52.4%, cost per order "
-                   "down 21.7% - every one statistically significant. Total saving "
-                   "<b>PKR 2,513,784</b> in 75 after-days (PKR 33,517 per day) against a "
-                   "PKR 650,000 intervention cost: paid back in <b>September 2026</b>, the "
-                   "second month. Net saving after the intervention cost: PKR 1,863,784.", BODY))
-    story.append(p("The one honest exception: orders per day did <b>not</b> rise "
-                   "(210.2 to 212.3, p = 0.498). The plant is demand-capped, so the "
-                   "improvement shows up as faster, cheaper, better orders - not more of them.", BODY))
+    story.append(p(
+        f"<b>Verdict:</b> cycle time {t['cycle_time_min']['change_pct']:.1f}%, "
+        f"defect rate {t['defect_rate']['before_mean']:.2%} to "
+        f"{t['defect_rate']['after_mean']:.2%}, rework "
+        f"{t['rework_hours']['change_pct']:.1f}%, cost per order "
+        f"{t['cost_per_order']['change_pct']:.1f}%. Total saving "
+        f"<b>PKR {sv['total_pkr']:,.0f}</b> in {sv['after_days']} "
+        f"after-days (PKR {sv['per_after_day_pkr']:,.0f} per day) "
+        f"against a PKR {sv['intervention_cost_pkr']:,} intervention "
+        f"cost: payback month <b>{sv['payback_month'] or 'not reached'}</b>. "
+        f"Net saving after the intervention cost: "
+        f"PKR {sv['total_pkr'] - sv['intervention_cost_pkr']:,.0f}.", BODY))
+    story.append(p(
+        f"Orders per day: {t['orders']['before_mean']:.1f} to "
+        f"{t['orders']['after_mean']:.1f} "
+        f"(p = {t['orders']['p_value']:.3g}) — "
+        f"{t['orders']['verdict'].lower()}.", BODY))
     story.append(Spacer(1, 4 * mm))
     story.append(p("Before / after - the tests", H2))
     rows = [["Metric", "Before", "After", "Change", "Test", "p-value", "Verdict"]]
@@ -97,16 +107,25 @@ def main():
     story.append(Spacer(1, 3 * mm))
     story.append(p("Control limits are computed from the BEFORE period only and never "
                    "recomputed on after data - that is what makes the shift visible. "
-                   "Cycle-time limits: centre 47.91, UCL 59.94, LCL 35.89 min. "
-                   "Defect p-bar 4.17%. Before the intervention, <b>zero</b> days fell "
-                   "outside the limits on any chart - the baseline was stable, so the "
-                   "after-period shift is the intervention, not noise. After: 17 cycle-time "
-                   "days, 48 defect-rate days and 55 rework days fell below their lower "
-                   "limits, and the longest run below the centre line was 56 days (cycle), "
-                   "75 days (rework) and 75 days (defect rate) - a sustained shift, not a blip.", BODY))
+                   f"Cycle-time limits: centre {s['control_limits']['cycle_time_min']['centre']:.2f}, UCL {s['control_limits']['cycle_time_min']['ucl']:.2f}, LCL {s['control_limits']['cycle_time_min']['lcl']:.2f} min. "
+                   f"Defect p-bar {s['control_limits']['defect_rate']['centre']:.2%}. Before the intervention, "
+                   f"outside-limit days before: cycle "
+                   f"{len(s['special_cause_flags']['cycle_time_min']['before'])}, "
+                   f"defect {len(s['special_cause_flags']['defect_rate']['before'])}, "
+                   f"rework {len(s['special_cause_flags']['rework_hours']['before'])}. "
+                   f"After: {len(s['special_cause_flags']['cycle_time_min']['after'])} cycle-time, "
+                   f"{len(s['special_cause_flags']['defect_rate']['after'])} defect-rate and "
+                   f"{len(s['special_cause_flags']['rework_hours']['after'])} rework days "
+                   f"fell outside their limits; longest run below centre after: "
+                   f"{s['longest_below_centre_run_after']['cycle_time_min']} days (cycle), "
+                   f"{s['longest_below_centre_run_after']['rework_hours']} (rework), "
+                   f"{s['longest_below_centre_run_after']['defect_rate']} (defect rate).", BODY))
     story.append(p("How the money is counted: each after-day is priced twice - what it "
                    "actually cost, and what it would have cost at before-period mean rates "
-                   "(47.91 min, 6.72 rework hours, 4.17% defects) on that day's own volume. "
+                   f"({s['control_limits']['cycle_time_min']['centre']:.2f} min, "
+                   f"{s['control_limits']['rework_hours']['centre']:.2f} rework hours, "
+                   f"{s['control_limits']['defect_rate']['centre']:.2%} defects) "
+                   f"on that day's own volume. "
                    "Saving = counterfactual minus actual. Labour PKR 850/hour and defective "
                    "unit PKR 120 are stated assumptions, not measured costs.", BODY))
     story.append(PageBreak())
@@ -122,7 +141,7 @@ def main():
             ("before_after_distributions.png",
              "Cycle-time distributions: the after curve moved left and narrowed."),
             ("cumulative_savings.png",
-             "Savings: Aug (17 after-days) PKR 538,982; Sep PKR 1,105,470 - payback; Oct PKR 869,332.")):
+             "Monthly savings and cumulative payback (see table, page 3).")):
         cells.append([Image(str(ROOT / "outputs" / img), width=86 * mm, height=36 * mm),
                       p(cap, SMALL)])
     grid.append(cells[0:2])
@@ -142,7 +161,8 @@ def main():
             "SELECT * FROM dim_register ORDER BY change_id"):
         meas = con.execute(
             "SELECT measured_effect FROM mart_register_measured WHERE change_id=?",
-            (cid,)).fetchone()[0]
+            (cid,)).fetchone()
+        meas = meas[0] if meas else "No separate effect measurable"
         reg_rows.append([cid, d, ch, exp, meas])
     con.close()
     story.append(table(reg_rows, [12 * mm, 20 * mm, 52 * mm, 48 * mm, 58 * mm]))

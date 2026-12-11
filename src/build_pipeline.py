@@ -24,6 +24,7 @@ Output: data/processed/ci_analytics.db (+ summary inputs for analysis)
 """
 import csv
 import json
+from datetime import date
 import sqlite3
 from pathlib import Path
 
@@ -35,6 +36,13 @@ SCHEMA = ROOT / "data" / "schema.sql"
 INTERVENTION = "2026-08-15"
 LABOUR_RATE = 850
 DEFECT_UNIT_COST = 120
+
+
+def _is_num(v):
+    try:
+        float(v); return True
+    except (TypeError, ValueError):
+        return False
 
 
 def main():
@@ -49,9 +57,13 @@ def main():
         raw_rows = list(csv.DictReader(f))
     cur.executemany(
         "INSERT INTO bronze_daily VALUES (?,?,?,?,?,?)",
-        [(r["date"], int(r["orders"]), int(r["units"]),
-          float(r["cycle_time_min"]), int(r["defective_units"]),
-          float(r["rework_hours"])) for r in raw_rows])
+        [(r["date"],
+          int(r["orders"]) if r["orders"].strip().lstrip("-").isdigit() else 0,
+          int(r["units"]) if r["units"].strip().lstrip("-").isdigit() else 0,
+          float(r["cycle_time_min"]) if _is_num(r["cycle_time_min"]) else 0,
+          int(r["defective_units"]) if r["defective_units"].strip().lstrip("-").isdigit() else 0,
+          float(r["rework_hours"]) if _is_num(r["rework_hours"]) else 0)
+         for r in raw_rows])
 
     # Silver: validate each row first (impossible values), then drop
     # duplicate dates (keep first). Validity before dedupe matters: the
@@ -60,6 +72,18 @@ def main():
     seen, rejected, clean = set(), [], []
     for r in raw_rows:
         d = r["date"]
+        try:
+            date.fromisoformat(d)
+            nums_ok = (int(r["orders"]) > 0 and int(r["units"]) > 0
+                       and float(r["cycle_time_min"]) > 0
+                       and int(r["defective_units"]) >= 0
+                       and float(r["rework_hours"]) >= 0)
+        except (ValueError, TypeError):
+            rejected.append((d, "invalid date or non-numeric value"))
+            continue
+        if float(r["cycle_time_min"]) <= 0:
+            rejected.append((d, "cycle_time_min <= 0 (impossible)"))
+            continue
         if float(r["rework_hours"]) < 0:
             rejected.append((d, "rework_hours < 0 (impossible)"))
             continue

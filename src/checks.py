@@ -20,9 +20,12 @@ Expect: all passing. Exit code 0 only then.
 import csv
 import json
 import math
+import shutil
 import sqlite3
 import statistics
+import subprocess
 import sys
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -411,6 +414,45 @@ def main():
           "No separate effect measurable" in meas["CI-05"]
           and "Sustained" in meas["CI-04"])
     con.close()
+
+    # ---- K. variant-input regression (deep review) ----
+    with tempfile.TemporaryDirectory() as td:
+        var = Path(td) / "p40"
+        shutil.copytree(ROOT, var, ignore=shutil.ignore_patterns(
+            "*.db", ".recalc", "__pycache__"))
+        daily = var / "data/raw/daily_process_SAMPLE.csv"
+        drows = read_csv(daily)
+        with open(daily, "a", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(drows[0]))
+            w.writerow(dict(drows[-1], date="2026-11-01"))  # new month
+            w.writerow(dict(drows[0], date="2026-11-02",
+                            cycle_time_min="-5"))  # impossible
+            w.writerow(dict(drows[0], date="not-a-date"))  # invalid
+        regf = var / "data/raw/improvement_register_SAMPLE.csv"
+        rrows = read_csv(regf)
+        with open(regf, "a", newline="") as fh:
+            csv.DictWriter(fh, fieldnames=list(rrows[0])).writerow(
+                dict(rrows[0], change_id="CI-06", date="2026-11-01",
+                     change="New change"))
+        outs = []
+        for cmd in (["src/build_pipeline.py"], ["src/analysis.py"],
+                    ["src/analysis.py"], ["src/build_workbook.py"]):
+            r = subprocess.run([sys.executable] + cmd, cwd=var,
+                               capture_output=True, text=True)
+            outs.append(r)
+        check("K variant: new month + new register row survive, "
+              "analysis re-runs idempotently",
+              all(r.returncode == 0 for r in outs),
+              "".join(r.stdout + r.stderr for r in outs)[-400:])
+        vs = json.loads((var / "outputs/ci_summary.json").read_text())
+        check("K variant: period counts follow the data (75/76)",
+              vs["period"]["before_days"] == 75
+              and vs["period"]["after_days"] == 76)
+        check("K variant: November month in savings, not dropped",
+              any(m["month"] == "2026-11"
+                  for m in vs["savings"]["monthly"]))
+        check("K variant: new register change has measured line",
+              "CI-06" in vs["register_measured"])
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
     if FAILED:
