@@ -38,7 +38,7 @@ def main():
     story = []
     in_code = False
     for raw in MD.read_text().splitlines():
-        line = raw.rstrip()
+        line = raw.rstrip().replace("**", "").replace("`", "")
         if line.startswith("```"):
             in_code = not in_code
             continue

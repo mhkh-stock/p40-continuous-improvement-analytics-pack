@@ -51,7 +51,10 @@ finding, not a failure — see orders/day below.
 **Daily cost (PKR) = orders × cycle_time_min / 60 × 850
 + rework_hours × 850 + defective_units × 120.** Labour PKR 850/hour
 and defective unit PKR 120 are stated assumptions, not measured
-costs; change them in the workbook and every saving recalculates.
+costs; to change them, edit the rate constants in
+`src/build_pipeline.py` / `src/analysis.py` and rebuild (the
+workbook formulas carry the rates as literal numbers, so editing
+the Method sheet text alone changes nothing).
 **Counterfactual cost** for an AFTER day = that day's own orders and
 units priced at the BEFORE-period mean rates (47.91 min, 6.72 rework
 hours, 4.17% defects). **Saving = counterfactual − actual.**

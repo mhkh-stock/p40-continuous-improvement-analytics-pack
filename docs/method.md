@@ -52,8 +52,9 @@ before period is the baseline; the after period is judged against it.
 - Daily cost = orders x cycle_time_min / 60 x labour rate
   + rework_hours x labour rate + defective_units x defect unit cost.
   In this SAMPLE: labour PKR 850/hour, defective unit PKR 120.
-  Both are stated assumptions - change them in the workbook and
-  every saving recalculates.
+  Both are stated assumptions - to change them, edit the rate
+  constants in src/build_pipeline.py / src/analysis.py and rebuild
+  (workbook formulas carry the rates as literal numbers).
 - Counterfactual cost for an AFTER day = that day's own orders and
   units priced at the BEFORE-period mean rates. Saving for the day =
   counterfactual - actual. Before-period days save PKR 0 by
@@ -87,5 +88,7 @@ python3 src/checks.py          # verification suite - expect all passing
 To run it on a real client: replace `data/raw/daily_process_SAMPLE.csv`
 and `data/raw/improvement_register_SAMPLE.csv` with their files (same
 columns), set the intervention date and rates in `src/build_pipeline.py`
-and `src/analysis.py`, and re-run steps 2-9. The `.db` file is never
+and `src/analysis.py`, and re-run from `src/build_pipeline.py`
+onward (skip `src/generate_data.py` - it regenerates the SAMPLE
+data and would overwrite the client's files). The `.db` file is never
 committed; it rebuilds from the scripts.

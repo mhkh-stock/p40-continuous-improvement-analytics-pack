@@ -496,15 +496,14 @@ I state these plainly so nobody over-reads the pack.
   against 17 days, with no test. CI-05's measured line, including the six reviews, is a fixed sentence in the code, not a computed result. I
   verified the six Mondays by calendar. The code does not count them.
 - Rates are assumptions. Labour PKR 850 per hour and defect cost PKR 120 are stated, not measured. Change them and the savings change. The
-  README and method say to change them in the workbook. In truth the workbook formulas carry the rates as literal numbers. There are no rate
-  input cells. Editing the Method sheet text changes nothing. To reprice, edit the constants and rebuild, or edit the Daily Data formulas.
+  workbook formulas carry the rates as literal numbers; there are no rate input cells, and editing the Method sheet text changes nothing.
+  The README and method say so plainly: to reprice, edit the constants in the scripts and rebuild, or edit the Daily Data formulas.
 - Constants are duplicated. Intervention date, rates, cost, company name, and several result sentences are hardcoded in more than one
   script. The workbook Method lines quote 47.91 minutes, 6.72 hours, and 4.17% as text. Summary notes quote p-values as text. The report
   quotes effect sizes as text. On new data, numbers follow the data but those labels do not, until the builders are edited. The variant
   checks prove counts, months, and register rows follow the data. They do not prove the labels do.
-- The method run-book has a dangerous step number. Its reproduce list says re-run steps 2 to 9 on a client file, and its step 2 is the
-  SAMPLE generator. Following that literally would overwrite the client's CSVs. The README gives the safe version. Skip the generator on
-  real data.
+- The method run-book's client instructions say to skip the SAMPLE generator (`src/generate_data.py`) on a client file and
+  re-run from `src/build_pipeline.py` onward, so a literal reading cannot overwrite the client's CSVs.
 - Loader edges. Missing dates are not detected. A gap in the daily file passes silently, and monthly day counts simply shrink. A missing
   column crashes the loader instead of rejecting rows. Decimal orders or units are rejected as non-numeric. There is no check on units per
   order, cycle outliers, or rework against defective count. Bronze coerces non-numeric cells to 0 before validation rejects the row.
